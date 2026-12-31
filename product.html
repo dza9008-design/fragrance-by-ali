@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order | Maison Oliva</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body dir="rtl">
+  <div class="topbar-cod" data-i18n="topbarCod">الدفع عند الاستلام (COD) · توصيل سريع إلى جميع الولايات</div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D4A3A" stroke-width="1.6">
+            <path d="M12 3v4M9 7h6l1.5 4v9a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-9L9 7Z" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Maison Oliva</div>
+          <div class="brand-sub" data-i18n="brandSub">دار أوليفا للعطور</div>
+        </div>
+      </a>
+      <div class="header-actions">
+        <button class="pill-btn" onclick="toggleLanguage()" id="langBtn">FR</button>
+        <a class="pill-btn" href="index.html">←</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container product-page">
+    <div class="gallery-card">
+      <div class="main-preview"><img id="mainImg" src="" alt="" /></div>
+      <div class="thumbs-row" id="thumbsRow"></div>
+    </div>
+
+    <div class="cod-panel">
+      <div>
+        <h1 class="product-title" id="prodTitle" style="font-size:2rem;"></h1>
+        <p class="product-desc" id="prodDesc" style="-webkit-line-clamp:unset;margin-top:6px;"></p>
+      </div>
+
+      <div><span class="option-label" data-i18n="chooseVolume">سعة العطر</span><div class="chips-row" id="volumeChips"></div></div>
+      <div><span class="option-label" data-i18n="chooseConcentration">درجة التركيز</span><div class="chips-row" id="concChips"></div></div>
+      <div><span class="option-label" data-i18n="chooseBoxColor">لون العلبة</span><div class="chips-row" id="colorChips"></div></div>
+
+      <form id="codForm" onsubmit="submitDirectCod(event)" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field-grid">
+          <div class="field"><label data-i18n="customerName">الاسم الكامل</label><input type="text" id="custName" required /></div>
+          <div class="field"><label data-i18n="customerPhone">رقم الهاتف</label><input type="tel" id="custPhone" required /></div>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label data-i18n="chooseWilaya">الولاية</label><select id="wilayaSelect" onchange="updateSummary()"></select></div>
+          <div class="field"><label data-i18n="chooseDelivery">طريقة التوصيل</label><select id="deliveryMode" onchange="updateSummary()"></select></div>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label data-i18n="customerAddress">البلدية / العنوان</label><input type="text" id="custAddress" required /></div>
+          <div class="field"><label data-i18n="qty">الكمية</label><input type="number" id="qtyInput" min="1" max="20" value="1" onchange="updateSummary()" /></div>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-row"><span data-i18n="subtotal">سعر العطور</span><strong id="subtotalDisplay">0</strong></div>
+          <div class="summary-row"><span data-i18n="shipping">التوصيل</span><strong id="shippingDisplay">0</strong></div>
+          <div class="summary-row summary-total"><span data-i18n="totalPrice">الإجمالي عند الاستلام</span><span id="totalDisplay">0</span></div>
+        </div>
+
+        <div class="field-grid">
+          <button type="button" class="btn-lg btn-outline" onclick="addCurrentToCart()" data-i18n="addToCart">أضف إلى السلة</button>
+          <button type="submit" class="btn-lg btn-olive" data-i18n="confirmOrder">تأكيد الطلب (COD)</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="js/dz-config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/product.js"></script>
+</body>
+</html>
