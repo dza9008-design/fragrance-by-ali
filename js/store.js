@@ -1,22 +1,19 @@
 let products = loadProducts();
-let orders = loadOrders();
+let cart = loadCart();
 let lang = getLang();
 let activeCategory = 'all';
-let currentProduct = null;
-let selectedOptions = { volume: '', concentration: '', boxColor: '' };
 
 function applyLanguage() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.getElementById('langBtn').textContent = lang === 'ar' ? 'FR' : 'AR';
-
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');
     if (I18N[lang][key]) el.textContent = I18N[lang][key];
   });
-
   renderProducts();
+  renderCartBadge();
 }
 
 function toggleLanguage() {
@@ -25,27 +22,21 @@ function toggleLanguage() {
   applyLanguage();
 }
 
-function getCategoryLabel(cat) {
-  const map = { men: 'catMen', women: 'catWomen', unisex: 'catUnisex' };
-  return I18N[lang][map[cat]] || cat;
-}
-
 function setCategory(cat) {
   activeCategory = cat;
-  document.querySelectorAll('#categoryTabs .filter-tab').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.cat === cat);
-  });
+  document.querySelectorAll('#categoryTabs .filter-tab').forEach((b) => b.classList.toggle('active', b.dataset.cat === cat));
   renderProducts();
 }
 
 function renderProducts() {
   const grid = document.getElementById('productsGrid');
+  const mapCat = { men: 'catMen', women: 'catWomen', unisex: 'catUnisex' };
   const list = activeCategory === 'all' ? products : products.filter((p) => p.category === activeCategory);
 
   grid.innerHTML = list.map((p) => `
     <article class="product-card">
       <div class="product-media">
-        <span class="category-tag">${getCategoryLabel(p.category)}</span>
+        <span class="category-tag">${I18N[lang][mapCat[p.category]] || p.category}</span>
         <img src="${p.images[0] || ''}" alt="${p.name[lang] || p.name.ar}" />
       </div>
       <div class="product-body">
@@ -53,126 +44,91 @@ function renderProducts() {
         <p class="product-desc">${p.desc[lang] || p.desc.ar}</p>
         <div class="product-meta">
           <span class="product-price">${p.price} ${I18N[lang].currency}</span>
-          <button class="order-btn" onclick="openOrderModal('${p.id}')">${I18N[lang].orderNow}</button>
+          <a class="order-btn" href="product.html?id=${encodeURIComponent(p.id)}">${I18N[lang].orderNow}</a>
         </div>
       </div>
     </article>
   `).join('');
 }
 
-function openOrderModal(productId) {
-  const p = products.find((item) => item.id === productId);
-  if (!p) return;
-  currentProduct = p;
-
-  selectedOptions = {
-    volume: p.volumes[0] || '100ml',
-    concentration: p.concentrations[0] || 'EDP',
-    boxColor: p.boxColors[0] || 'أخضر زيتوني'
-  };
-
-  document.getElementById('modalCategory').textContent = getCategoryLabel(p.category);
-  document.getElementById('modalTitle').textContent = p.name[lang] || p.name.ar;
-  document.getElementById('modalDesc').textContent = p.desc[lang] || p.desc.ar;
-  document.getElementById('orderQty').value = 1;
-
-  const imgs = p.images.length ? p.images : ['https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=80'];
-  document.getElementById('modalMainImg').src = imgs[0];
-  document.getElementById('modalThumbs').innerHTML = imgs.map((src, idx) => `
-    <button type="button" class="thumb-btn ${idx === 0 ? 'active' : ''}" onclick="selectThumb(this, '${src}')">
-      <img src="${src}" alt="" />
-    </button>
-  `).join('');
-
-  renderOptionChips('volumeChips', p.volumes, 'volume');
-  renderOptionChips('concentrationChips', p.concentrations, 'concentration');
-  renderBoxColorChips(p.boxColors);
-  updateOrderTotal();
-
-  document.getElementById('orderModal').classList.add('open');
+function toggleCartDrawer(force) {
+  const drawer = document.getElementById('cartDrawer');
+  const open = typeof force === 'boolean' ? force : !drawer.classList.contains('open');
+  drawer.classList.toggle('open', open);
+  if (open) renderCartItems();
 }
 
-function selectThumb(btn, src) {
-  document.getElementById('modalMainImg').src = src;
-  document.querySelectorAll('#modalThumbs .thumb-btn').forEach((b) => b.classList.remove('active'));
-  btn.classList.add('active');
+function renderCartBadge() {
+  cart = loadCart();
+  const count = cart.reduce((s, i) => s + Number(i.qty || 1), 0);
+  const el = document.getElementById('cartCount');
+  if (el) el.textContent = count;
 }
 
-function renderOptionChips(containerId, values, key) {
-  const el = document.getElementById(containerId);
-  el.innerHTML = values.map((val) => `
-    <button type="button" class="option-chip ${selectedOptions[key] === val ? 'active' : ''}" onclick="pickOption('${key}', '${val}', this)">
-      ${val}
-    </button>
+function renderCartItems() {
+  cart = loadCart();
+  const box = document.getElementById('cartItems');
+  if (!cart.length) {
+    box.innerHTML = `<p style="color:var(--muted);">${lang === 'ar' ? 'السلة فارغة حالياً.' : 'Panier vide.'}</p>`;
+    return;
+  }
+  box.innerHTML = cart.map((item, idx) => `
+    <div class="cart-item">
+      <div>
+        <strong>${item.name}</strong><br>
+        <small style="color:var(--muted);">${item.volume} · ${item.concentration} · ${item.boxColor} ×${item.qty}</small>
+      </div>
+      <div style="text-align:end;">
+        <strong>${item.unitPrice * item.qty} ${I18N[lang].currency}</strong><br>
+        <button class="btn-danger-sm" onclick="removeCartItem(${idx})">×</button>
+      </div>
+    </div>
   `).join('');
 }
 
-function renderBoxColorChips(values) {
-  const el = document.getElementById('boxColorChips');
-  el.innerHTML = values.map((val) => {
-    const dotColor = COLOR_SWATCHES[val] || '#3D4A3A';
-    return `
-      <button type="button" class="option-chip swatch-chip ${selectedOptions.boxColor === val ? 'active' : ''}" onclick="pickOption('boxColor', '${val}', this)">
-        <span class="swatch-dot" style="background:${dotColor};"></span>
-        <span>${val}</span>
-      </button>
-    `;
-  }).join('');
+function removeCartItem(idx) {
+  cart = loadCart();
+  cart.splice(idx, 1);
+  saveCart(cart);
+  renderCartBadge();
+  renderCartItems();
 }
 
-function pickOption(key, val, btn) {
-  selectedOptions[key] = val;
-  btn.parentElement.querySelectorAll('.option-chip').forEach((b) => b.classList.remove('active'));
-  btn.classList.add('active');
-  updateOrderTotal();
-}
-
-function computeUnitPrice() {
-  if (!currentProduct) return 0;
-  let price = Number(currentProduct.price) || 0;
-  if (selectedOptions.volume.includes('150')) price += 45;
-  else if (selectedOptions.volume.includes('100')) price += 20;
-  if (selectedOptions.concentration.toLowerCase().includes('extrait')) price += 25;
-  return price;
-}
-
-function updateOrderTotal() {
-  const qty = Math.max(1, Number(document.getElementById('orderQty').value) || 1);
-  document.getElementById('orderTotalDisplay').textContent = `${computeUnitPrice() * qty} ${I18N[lang].currency}`;
-}
-
-function closeOrderModal() {
-  document.getElementById('orderModal').classList.remove('open');
-}
-
-function handleBackdropClick(e) {
-  if (e.target.id === 'orderModal') closeOrderModal();
-}
-
-function submitOrder(e) {
+function submitCartOrder(e) {
   e.preventDefault();
-  if (!currentProduct) return;
-  const qty = Math.max(1, Number(document.getElementById('orderQty').value) || 1);
-  const newOrder = {
-    id: 'MO-' + Math.floor(1050 + Math.random() * 8900),
-    customer: document.getElementById('custName').value.trim(),
-    phone: document.getElementById('custPhone').value.trim(),
-    city: document.getElementById('custCity').value.trim(),
-    productName: currentProduct.name[lang] || currentProduct.name.ar,
-    volume: selectedOptions.volume,
-    concentration: selectedOptions.concentration,
-    boxColor: selectedOptions.boxColor,
-    qty,
-    total: computeUnitPrice() * qty,
-    status: 'pending'
-  };
+  cart = loadCart();
+  if (!cart.length) return;
+  const wilayaCode = document.getElementById('cartWilaya').value;
+  const mode = document.getElementById('cartDeliveryMode').value;
+  const w = DZ_WILAYAS.find((x) => x.code === wilayaCode) || DZ_WILAYAS[0];
+  const shipping = mode === 'desk' ? w.desk : w.home;
+  const subtotal = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
 
-  orders = loadOrders();
-  orders.unshift(newOrder);
+  const orders = loadOrders();
+  orders.unshift({
+    id: 'DZ-' + Math.floor(1000 + Math.random() * 8999),
+    customer: document.getElementById('cartName').value.trim(),
+    phone: document.getElementById('cartPhone').value.trim(),
+    wilaya: w[lang] || w.ar,
+    deliveryMode: mode,
+    itemsSummary: cart.map((i) => `${i.name} (${i.volume}·${i.concentration}·${i.boxColor} ×${i.qty})`).join(' | '),
+    shipping,
+    total: subtotal + shipping,
+    status: 'pending'
+  });
   saveOrders(orders);
-  document.getElementById('orderForm').reset();
-  closeOrderModal();
+  saveCart([]);
+  renderCartBadge();
+  renderCartItems();
+  document.getElementById('cartOrderForm').reset();
   showToast(I18N[lang].toastOrderSaved);
 }
 
+function initWilayaSelects() {
+  const sel = document.getElementById('cartWilaya');
+  if (!sel) return;
+  sel.innerHTML = DZ_WILAYAS.map((w) => `<option value="${w.code}">${w.code} - ${w[lang] || w.ar}</option>`).join('');
+}
+
 applyLanguage();
+initWilayaSelects();
