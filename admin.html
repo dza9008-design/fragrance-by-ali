@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin | Maison Oliva</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body dir="rtl">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D4A3A" stroke-width="1.6">
+            <path d="M12 3v4M9 7h6l1.5 4v9a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-9L9 7Z" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Maison Oliva</div>
+          <div class="brand-sub" data-i18n="brandSub">دار أوليفا للعطور</div>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <button class="pill-btn" onclick="toggleLanguage()" id="langBtn">FR</button>
+        <a class="pill-btn" href="index.html">Storefront</a>
+        <button class="pill-btn primary" onclick="openAddProductForm()" data-i18n="addProductBtn">+ إضافة منتج</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="container dashboard-section">
+    <div class="section-head">
+      <div>
+        <h1 class="section-title" data-i18n="dashTitle">لوحة التحكم والمبيعات</h1>
+        <p style="color:var(--muted);font-size:0.9rem;" data-i18n="dashSub">مراقبة الطلبات حسب الحالة، تتبع الإيرادات، وإضافة أو حذف المنتجات.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn-lg btn-outline" onclick="switchAdminTab('orders')" data-i18n="ordersTab">الطلبات والمبيعات</button>
+        <button class="btn-lg btn-outline" onclick="switchAdminTab('products')" data-i18n="productsTab">المنتجات</button>
+        <button class="btn-lg btn-olive" onclick="openAddProductForm()" data-i18n="addProductBtn">+ إضافة منتج</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="dash-panel add-product-panel" id="addProductPanel">
+      <h2 style="font-size:1.25rem;color:var(--olive-dark);margin-bottom:16px;" data-i18n="addProductTitle">إضافة عطر جديد</h2>
+      <form id="addProductForm" onsubmit="submitNewProduct(event)">
+        <div class="field-grid" style="margin-bottom:14px;">
+          <div class="field">
+            <label data-i18n="prodNameAr">اسم العطر (عربي)</label>
+            <input type="text" id="newNameAr" required />
+          </div>
+          <div class="field">
+            <label data-i18n="prodNameFr">اسم العطر (فرنسي)</label>
+            <input type="text" id="newNameFr" required />
+          </div>
+        </div>
+
+        <div class="field-grid" style="margin-bottom:14px;">
+          <div class="field">
+            <label data-i18n="prodCategory">القسم</label>
+            <select id="newCategory">
+              <option value="men" data-i18n="catMen">عطور رجالية</option>
+              <option value="women" data-i18n="catWomen">عطور نسائية</option>
+              <option value="unisex" data-i18n="catUnisex">أونيساكس</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="prodPrice">السعر الأساسي</label>
+            <input type="number" id="newPrice" min="10" step="1" required value="145" />
+          </div>
+        </div>
+
+        <div class="field-grid" style="margin-bottom:14px;">
+          <div class="field">
+            <label data-i18n="prodVolumes">متغيرات السعة (مفصولة بفاصلة)</label>
+            <input type="text" id="newVolumes" value="50ml, 100ml, 150ml" required />
+          </div>
+          <div class="field">
+            <label data-i18n="prodConcentrations">درجات التركيز (مفصولة بفاصلة)</label>
+            <input type="text" id="newConcentrations" value="EDT, EDP, Extrait" required />
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:14px;">
+          <label data-i18n="prodBoxColors">ألوان العلبة (مفصولة بفاصلة)</label>
+          <input type="text" id="newBoxColors" value="أخضر زيتوني, بيج فاتح, أسود مطفي" required />
+        </div>
+
+        <div class="field" style="margin-bottom:14px;">
+          <label data-i18n="prodImages">صور العطر (رفع عدة صور أو روابط)</label>
+          <input type="file" id="newImageFiles" accept="image/*" multiple onchange="previewUploadedImages()" />
+          <input type="text" id="newImageUrls" style="margin-top:8px;" placeholder="https://... , https://..." />
+          <div class="image-previews" id="imagePreviews"></div>
+        </div>
+
+        <div class="field-grid" style="margin-bottom:18px;">
+          <div class="field">
+            <label data-i18n="prodDescAr">الوصف (عربي)</label>
+            <textarea id="newDescAr" rows="3" required></textarea>
+          </div>
+          <div class="field">
+            <label data-i18n="prodDescFr">الوصف (فرنسي)</label>
+            <textarea id="newDescFr" rows="3" required></textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-lg btn-olive" data-i18n="saveProduct">حفظ المنتج في المتجر</button>
+      </form>
+    </div>
+
+    <div class="dash-panel" id="ordersPanel">
+      <div class="status-tabs" id="statusTabs"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="colOrder">#</th>
+              <th data-i18n="colCustomer">العميل</th>
+              <th data-i18n="colPerfume">العطر والتخصيص</th>
+              <th data-i18n="colTotal">الإجمالي</th>
+              <th data-i18n="colStatus">الحالة</th>
+              <th data-i18n="colAction">تحديث الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="dash-panel" id="productsPanel" style="display:none;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="colProduct">العطر</th>
+              <th data-i18n="colCategory">القسم</th>
+              <th data-i18n="colPrice">السعر</th>
+              <th data-i18n="colDelete">حذف</th>
+            </tr>
+          </thead>
+          <tbody id="productsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
