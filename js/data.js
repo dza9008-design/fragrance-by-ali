@@ -1,7 +1,8 @@
 const STORAGE_KEYS = {
-  products: 'maison_oliva_products_v2',
-  orders: 'maison_oliva_orders_v2',
-  lang: 'maison_oliva_lang_v2'
+  products: 'maison_oliva_dz_products_v1',
+  orders: 'maison_oliva_dz_orders_v1',
+  cart: 'maison_oliva_dz_cart_v1',
+  lang: 'maison_oliva_dz_lang_v1'
 };
 
 const COLOR_SWATCHES = {
@@ -11,19 +12,18 @@ const COLOR_SWATCHES = {
   'Beige Clair': '#EFEAE0',
   'أسود مطفي': '#1E241D',
   'Noir Mat': '#1E241D',
-  'ذهبي عتيق': '#A68A56',
-  'Or Vieilli': '#A68A56'
+  'ذهبي عتيق': '#A68A56'
 };
 
 const DEFAULT_PRODUCTS = [
   {
     id: 'p1',
     category: 'unisex',
-    price: 145,
+    price: 4800,
     name: { ar: 'أوليفا نوار إكستريه', fr: 'Oliva Noir Extrait' },
     desc: {
       ar: 'مزيج راقٍ من أوراق الزيتون، البخور المدخن، والعنبر الدافئ بثبات طويل.',
-      fr: 'Un accord raffiné de feuille d’olivier, encens fumé et ambre chaud.'
+      fr: 'Accord raffiné de feuille d’olivier, encens fumé et ambre chaud.'
     },
     volumes: ['50ml', '100ml', '150ml'],
     concentrations: ['EDP', 'Extrait'],
@@ -36,11 +36,11 @@ const DEFAULT_PRODUCTS = [
   {
     id: 'p2',
     category: 'men',
-    price: 130,
+    price: 4200,
     name: { ar: 'سدر الأطلس الرجالي', fr: 'Cèdre de l’Atlas Homme' },
     desc: {
       ar: 'افتتاحية حمضية من البرغموت تتطور إلى قلب خشبي من الأرز والنجيل الهندي.',
-      fr: 'Ouverture hespéridée de bergamote évoluant vers un cœur boisé de cèdre.'
+      fr: 'Ouverture hespéridée de bergamote vers un cœur boisé de cèdre.'
     },
     volumes: ['50ml', '100ml', '150ml'],
     concentrations: ['EDT', 'EDP', 'Extrait'],
@@ -53,7 +53,7 @@ const DEFAULT_PRODUCTS = [
   {
     id: 'p3',
     category: 'women',
-    price: 138,
+    price: 4500,
     name: { ar: 'زهر اللوز والياسمين', fr: 'Fleur d’Amande & Jasmin' },
     desc: {
       ar: 'أنوثة ناعمة تجمع بين زهر اللوز الأبيض، الفانيليا الطبيعية، والمسك الكريمي.',
@@ -71,30 +71,15 @@ const DEFAULT_PRODUCTS = [
 
 const DEFAULT_ORDERS = [
   {
-    id: 'MO-1042',
+    id: 'DZ-9041',
     customer: 'ياسين بن علي',
     phone: '0550123456',
-    city: 'الجزائر العاصمة',
-    productName: 'أوليفا نوار إكستريه',
-    volume: '100ml',
-    concentration: 'Extrait',
-    boxColor: 'أخضر زيتوني',
-    qty: 1,
-    total: 190,
+    wilaya: 'الجزائر',
+    deliveryMode: 'home',
+    itemsSummary: 'أوليفا نوار إكستريه (100ml · Extrait · أخضر زيتوني ×1)',
+    shipping: 600,
+    total: 6600,
     status: 'pending'
-  },
-  {
-    id: 'MO-1041',
-    customer: 'أمينة منصوري',
-    phone: '0661987654',
-    city: 'وهران',
-    productName: 'زهر اللوز والياسمين',
-    volume: '50ml',
-    concentration: 'EDP',
-    boxColor: 'بيج فاتح',
-    qty: 2,
-    total: 276,
-    status: 'delivered'
   }
 ];
 
@@ -108,47 +93,53 @@ const STATUS_META = {
 
 const I18N = {
   ar: {
+    topbarCod: 'الدفع عند الاستلام (COD) · توصيل سريع إلى جميع الولايات',
     brandSub: 'دار أوليفا للعطور',
-    heroEyebrow: 'إصدارات زيتونية فاخرة',
     heroTitle: 'عطور تُصاغ بهدوء وتبقى في الذاكرة',
-    heroDesc: 'تشكيلة مختارة من العطور الرجالية والنسائية والأونيساكس مع تخصيص السعة والتركيز ولون العلبة عند الطلب.',
+    heroDesc: 'تجربة طلب مباشرة بأسلوب المتاجر الجزائرية مع اختيار السعة، التركيز، لون العلبة، وأسعار التوصيل حسب الولاية.',
     exploreCatalog: 'تصفح المجموعة',
     catalogTitle: 'المجموعة العطرية',
     catAll: 'الكل',
     catMen: 'عطور رجالية',
     catWomen: 'عطور نسائية',
     catUnisex: 'أونيساكس',
-    orderNow: 'اطلب الآن',
+    orderNow: 'صفحة الطلب',
+    cartBtn: 'السلة',
     chooseVolume: 'سعة العطر',
     chooseConcentration: 'درجة التركيز',
     chooseBoxColor: 'لون العلبة',
+    chooseWilaya: 'الولاية',
+    chooseDelivery: 'طريقة التوصيل',
     customerName: 'الاسم الكامل',
     customerPhone: 'رقم الهاتف',
-    customerCity: 'المدينة / العنوان',
+    customerAddress: 'البلدية / العنوان',
     qty: 'الكمية',
-    totalPrice: 'الإجمالي المستحق',
-    confirmOrder: 'تأكيد الطلب الآن',
+    subtotal: 'سعر العطور',
+    shipping: 'التوصيل',
+    totalPrice: 'الإجمالي عند الاستلام',
+    confirmOrder: 'تأكيد الطلب (COD)',
+    addToCart: 'أضف إلى السلة',
     currency: 'د.ج',
     dashTitle: 'لوحة التحكم والمبيعات',
-    dashSub: 'مراقبة الطلبات حسب الحالة، تتبع الإيرادات، وإضافة أو حذف المنتجات.',
     ordersTab: 'الطلبات والمبيعات',
     productsTab: 'المنتجات',
     addProductBtn: '+ إضافة منتج',
+    exportCsv: 'تصدير CSV',
     addProductTitle: 'إضافة عطر جديد',
     prodNameAr: 'اسم العطر (عربي)',
     prodNameFr: 'اسم العطر (فرنسي)',
     prodCategory: 'القسم',
-    prodPrice: 'السعر الأساسي',
+    prodPrice: 'السعر الأساسي (د.ج)',
     prodVolumes: 'متغيرات السعة (مفصولة بفاصلة)',
     prodConcentrations: 'درجات التركيز (مفصولة بفاصلة)',
     prodBoxColors: 'ألوان العلبة (مفصولة بفاصلة)',
     prodImages: 'صور العطر (رفع عدة صور أو روابط)',
     prodDescAr: 'الوصف (عربي)',
     prodDescFr: 'الوصف (فرنسي)',
-    saveProduct: 'حفظ المنتج في المتجر',
+    saveProduct: 'حفظ المنتج',
     colOrder: '#',
     colCustomer: 'العميل',
-    colPerfume: 'العطر والتخصيص',
+    colPerfume: 'الطلب والتخصيص',
     colTotal: 'الإجمالي',
     colStatus: 'الحالة',
     colAction: 'تحديث الحالة',
@@ -167,15 +158,16 @@ const I18N = {
     kpiPending: 'قيد الانتظار',
     kpiProducts: 'عدد العطور',
     toastOrderSaved: 'تم تسجيل طلبك بنجاح',
-    toastProductSaved: 'تمت إضافة العطر إلى المتجر',
+    toastCartAdded: 'تمت إضافة العطر إلى السلة',
+    toastProductSaved: 'تمت إضافة العطر',
     toastProductDeleted: 'تم حذف المنتج',
-    toastStatusUpdated: 'تم تحديث حالة الطلب'
+    toastStatusUpdated: 'تم تحديث الحالة'
   },
   fr: {
+    topbarCod: 'Paiement à la livraison (COD) · Livraison rapide dans les wilayas',
     brandSub: 'Maison de Parfumerie',
-    heroEyebrow: 'Créations Olivées d’Exception',
     heroTitle: 'Des parfums composés avec calme, gravés dans la mémoire',
-    heroDesc: 'Une sélection masculine, féminine et unisexe avec personnalisation du flacon, de la concentration et du coffret.',
+    heroDesc: 'Commande rapide avec choix de contenance, concentration, coffret et tarif de livraison par wilaya.',
     exploreCatalog: 'Découvrir la collection',
     catalogTitle: 'Collection Olfactive',
     catAll: 'Tous',
@@ -183,39 +175,45 @@ const I18N = {
     catWomen: 'Femmes',
     catUnisex: 'Unisexe',
     orderNow: 'Commander',
+    cartBtn: 'Panier',
     chooseVolume: 'Contenance',
     chooseConcentration: 'Concentration',
     chooseBoxColor: 'Couleur du coffret',
+    chooseWilaya: 'Wilaya',
+    chooseDelivery: 'Mode de livraison',
     customerName: 'Nom complet',
     customerPhone: 'Téléphone',
-    customerCity: 'Ville / Adresse',
+    customerAddress: 'Commune / Adresse',
     qty: 'Quantité',
-    totalPrice: 'Total estimé',
-    confirmOrder: 'Confirmer la commande',
-    currency: 'EUR',
+    subtotal: 'Sous-total',
+    shipping: 'Livraison',
+    totalPrice: 'Total à la livraison',
+    confirmOrder: 'Confirmer (COD)',
+    addToCart: 'Ajouter au panier',
+    currency: 'DA',
     dashTitle: 'Tableau de bord & Ventes',
-    dashSub: 'Suivi des commandes par statut, chiffre d’affaires et gestion des parfums.',
-    ordersTab: 'Commandes & Ventes',
+    ordersTab: 'Commandes',
     productsTab: 'Parfums',
     addProductBtn: '+ Ajouter un parfum',
+    exportCsv: 'Export CSV',
     addProductTitle: 'Ajouter un nouveau parfum',
-    prodNameAr: 'Nom du parfum (Arabe)',
-    prodNameFr: 'Nom du parfum (Français)',
+    prodNameAr: 'Nom (Arabe)',
+    prodNameFr: 'Nom (Français)',
     prodCategory: 'Catégorie',
-    prodPrice: 'Prix de base',
-    prodVolumes: 'Contenances (séparées par virgule)',
-    prodConcentrations: 'Concentrations (séparées par virgule)',
-    prodBoxColors: 'Couleurs du coffret (séparées par virgule)',
-    prodImages: 'Photos (fichiers multiples ou URLs)',
+    prodPrice: 'Prix de base (DA)',
+    prodVolumes: 'Contenances (virgule)',
+    prodConcentrations: 'Concentrations (virgule)',
+    prodBoxColors: 'Couleurs coffret (virgule)',
+    prodImages: 'Photos (fichiers ou URLs)',
     prodDescAr: 'Description (Arabe)',
     prodDescFr: 'Description (Français)',
-    saveProduct: 'Enregistrer dans la boutique',
+    saveProduct: 'Enregistrer',
     colOrder: '#',
     colCustomer: 'Client',
-    colPerfume: 'Parfum & Options',
+    colPerfume: 'Détails',
     colTotal: 'Total',
     colStatus: 'Statut',
-    colAction: 'Statut',
+    colAction: 'Action',
     colProduct: 'Parfum',
     colCategory: 'Catégorie',
     colPrice: 'Prix',
@@ -230,43 +228,32 @@ const I18N = {
     kpiOrders: 'Commandes',
     kpiPending: 'En attente',
     kpiProducts: 'Parfums',
-    toastOrderSaved: 'Commande enregistrée avec succès',
-    toastProductSaved: 'Parfum ajouté à la boutique',
+    toastOrderSaved: 'Commande enregistrée',
+    toastCartAdded: 'Ajouté au panier',
+    toastProductSaved: 'Parfum ajouté',
     toastProductDeleted: 'Parfum supprimé',
     toastStatusUpdated: 'Statut mis à jour'
   }
 };
 
-function loadProducts() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.products)) || DEFAULT_PRODUCTS;
-  } catch {
-    return DEFAULT_PRODUCTS;
-  }
+function readStorage(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
 }
+function loadProducts() { return readStorage(STORAGE_KEYS.products, DEFAULT_PRODUCTS); }
+function loadOrders() { return readStorage(STORAGE_KEYS.orders, DEFAULT_ORDERS); }
+function loadCart() { return readStorage(STORAGE_KEYS.cart, []); }
+function saveProducts(v) { localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(v)); }
+function saveOrders(v) { localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(v)); }
+function saveCart(v) { localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(v)); }
+function getLang() { return localStorage.getItem(STORAGE_KEYS.lang) || 'ar'; }
+function setLang(v) { localStorage.setItem(STORAGE_KEYS.lang, v); }
 
-function loadOrders() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.orders)) || DEFAULT_ORDERS;
-  } catch {
-    return DEFAULT_ORDERS;
-  }
-}
-
-function saveProducts(list) {
-  localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(list));
-}
-
-function saveOrders(list) {
-  localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(list));
-}
-
-function getLang() {
-  return localStorage.getItem(STORAGE_KEYS.lang) || 'ar';
-}
-
-function setLang(newLang) {
-  localStorage.setItem(STORAGE_KEYS.lang, newLang);
+function calcVariantUnitPrice(basePrice, volume, concentration) {
+  let price = Number(basePrice) || 0;
+  if (String(volume).includes('150')) price += 1800;
+  else if (String(volume).includes('100')) price += 900;
+  if (String(concentration).toLowerCase().includes('extrait')) price += 1100;
+  return price;
 }
 
 function showToast(msg) {
@@ -274,5 +261,5 @@ function showToast(msg) {
   if (!el) return;
   el.textContent = msg;
   el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2600);
+  setTimeout(() => el.classList.remove('show'), 2500);
 }
