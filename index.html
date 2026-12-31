@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>متجر العطور</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<header><div class="wrap">
+  <span class="brand" id="brand"></span>
+  <button id="cartBtn">السلة (<span id="count">0</span>)</button>
+</div></header>
+<section class="hero"><div class="wrap">
+  <h1 id="title"></h1><p id="text"></p>
+  <a class="btn" href="#shop">تسوّق العطور</a>
+</div></section>
+<main class="wrap" id="shop">
+  <div class="tools">
+    <input id="q" type="search" placeholder="ابحث عن عطر">
+    <select id="sort">
+      <option value="">الترتيب الافتراضي</option>
+      <option value="1">السعر: الأقل أولاً</option>
+      <option value="-1">السعر: الأعلى أولاً</option>
+    </select>
+  </div>
+  <div class="tools" id="cats"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<footer id="foot"></footer>
+<dialog id="dlg"></dialog>
+<script src="data.js"></script>
+<script src="store.js"></script>
+</body>
+</html>
